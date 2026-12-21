@@ -1,0 +1,277 @@
+/* Spedipro9x – Oberfläche im Stil eines 90er-Jahre-Desktops */
+
+:root {
+  --face: #c0c0c0;
+  --light: #ffffff;
+  --hilight: #dfdfdf;
+  --shadow: #808080;
+  --dark: #0a0a0a;
+  --title: #000080;
+  --title2: #1084d0;
+  --title-off: #808080;
+  --title-off2: #b5b5b5;
+  --desktop: #008080;
+  --select: #000080;
+  --font: "Tahoma", "MS Sans Serif", "Microsoft Sans Serif", "Segoe UI", Arial, sans-serif;
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hilight);
+  --pressed: inset -1px -1px var(--light), inset 1px 1px var(--dark), inset -2px -2px var(--hilight), inset 2px 2px var(--shadow);
+  --sunken: inset -1px -1px var(--light), inset 1px 1px var(--shadow), inset -2px -2px var(--hilight), inset 2px 2px var(--dark);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  font-size: 12px;
+  color: #000;
+  background: #000;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: none;
+  touch-action: manipulation;
+}
+
+[hidden] { display: none !important; }
+
+body.crt::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,.12) 0 1px, transparent 1px 3px);
+}
+
+/* ---------- Startbildschirm ---------- */
+.boot {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  background: radial-gradient(ellipse at center, #1a3a8a 0%, #0a1550 60%, #000 100%);
+  color: #fff;
+  cursor: pointer;
+}
+.boot-logo { text-align: center; }
+.boot-title { font-size: 52px; font-weight: bold; letter-spacing: 2px; font-style: italic; text-shadow: 3px 3px 0 #000; }
+.boot-title span { color: #ffcc00; }
+.boot-sub { font-size: 16px; letter-spacing: 6px; margin-top: 4px; color: #cfd8ff; }
+.boot-truck { position: relative; width: 150px; height: 70px; margin: 0 auto 18px; }
+.truck-box { position: absolute; left: 0; top: 0; width: 100px; height: 52px; background: linear-gradient(#fff, #c8c8c8); border: 2px solid #000; }
+.truck-cab { position: absolute; left: 102px; top: 14px; width: 44px; height: 38px; background: #d01010; border: 2px solid #000; border-radius: 0 14px 0 0; }
+.truck-cab::after { content: ""; position: absolute; right: 4px; top: 4px; width: 16px; height: 12px; background: #9fd4ff; border: 1px solid #000; }
+.wheel { position: absolute; top: 48px; width: 20px; height: 20px; border-radius: 50%; background: #222; border: 3px solid #666; }
+.w1 { left: 12px; } .w2 { left: 60px; } .w3 { left: 116px; }
+.boot-bar { width: 260px; height: 18px; padding: 3px; background: #000; border: 1px solid #555; }
+.boot-bar-fill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #ffcc00 0 10px, transparent 10px 13px); animation: bootfill 2.2s steps(20) forwards; }
+@keyframes bootfill { to { width: 100%; } }
+.boot-hint { font-size: 13px; opacity: 0; animation: blink 1s steps(1) 2.2s infinite; }
+@keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ---------- Desktop ---------- */
+.desktop {
+  position: fixed; inset: 0;
+  background: var(--desktop);
+}
+.icons {
+  position: absolute; top: 8px; left: 8px; bottom: 36px;
+  display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 6px;
+}
+.icon {
+  width: 76px; padding: 4px 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: #fff; text-align: center; cursor: default;
+  background: none; border: 0; font: inherit;
+}
+.icon .glyph { font-size: 30px; line-height: 34px; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.5)); }
+.icon .label { padding: 1px 2px; }
+.icon:focus { outline: none; }
+.icon:focus .label, .icon.selected .label { background: var(--select); outline: 1px dotted #fff; }
+.icon:focus .glyph, .icon.selected .glyph { filter: drop-shadow(1px 1px 0 rgba(0,0,0,.5)) brightness(.6) sepia(1) hue-rotate(190deg) saturate(4); }
+
+.windows { position: absolute; inset: 0 0 30px 0; pointer-events: none; }
+
+/* ---------- Fenster ---------- */
+.window {
+  position: absolute;
+  min-width: 200px;
+  background: var(--face);
+  box-shadow: var(--raised);
+  padding: 3px;
+  pointer-events: auto;
+  display: flex; flex-direction: column;
+  max-width: calc(100vw - 4px);
+  max-height: calc(100vh - 34px);
+}
+.window.maximized { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; max-height: none; }
+.titlebar {
+  display: flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 2px 0 4px;
+  background: linear-gradient(90deg, var(--title-off), var(--title-off2));
+  color: #d4d0c8; font-weight: bold;
+  cursor: default; touch-action: none;
+}
+.window.active .titlebar { background: linear-gradient(90deg, var(--title), var(--title2)); color: #fff; }
+.titlebar .ticon { font-size: 13px; }
+.titlebar .ttext { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbtn {
+  width: 18px; height: 16px; padding: 0;
+  background: var(--face); box-shadow: var(--raised); border: 0;
+  font: bold 11px/1 var(--font); color: #000;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tbtn:active { box-shadow: var(--pressed); }
+.tbtn.close { margin-left: 2px; }
+.window-body { padding: 10px; overflow: auto; flex: 1; }
+
+/* Menüleiste im Fenster */
+.menubar { display: flex; gap: 0; padding: 2px 0; }
+.menubar span { padding: 2px 7px; }
+.menubar span:hover { background: var(--select); color: #fff; }
+
+/* ---------- Bedienelemente ---------- */
+.btn {
+  min-width: 80px; height: 24px; padding: 0 10px;
+  background: var(--face); box-shadow: var(--raised); border: 0;
+  font: 12px var(--font); color: #000;
+}
+.btn:active:not(:disabled) { box-shadow: var(--pressed); padding-top: 2px; padding-left: 12px; }
+.btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+.btn:disabled { color: var(--shadow); text-shadow: 1px 1px 0 var(--light); }
+.btn.default { box-shadow: inset 0 0 0 1px #000, inset -2px -2px var(--dark), inset 2px 2px var(--light), inset -3px -3px var(--shadow), inset 3px 3px var(--hilight); }
+
+.btnrow { display: flex; justify-content: flex-end; gap: 6px; margin-top: 12px; }
+
+input[type=text], input[type=number], select {
+  height: 22px; padding: 2px 4px;
+  background: #fff; border: 0; box-shadow: var(--sunken);
+  font: 12px var(--font);
+}
+select { padding-right: 2px; }
+input[type=text]:focus, input[type=number]:focus, select:focus { outline: none; }
+input:disabled, select:disabled { background: var(--face); color: var(--shadow); }
+input[type=range] { width: 160px; accent-color: var(--select); }
+input[type=checkbox], input[type=radio] { accent-color: #000; margin: 0 4px 0 0; }
+label { display: inline-flex; align-items: center; }
+
+fieldset { border: 0; box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow), inset -2px -2px var(--shadow), inset 2px 2px var(--light); padding: 10px 10px 8px; margin: 6px 0 10px; }
+legend { padding: 0 3px; }
+
+.form-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
+.form-grid > .full { grid-column: 1 / -1; }
+
+.sunken-box { background: #fff; box-shadow: var(--sunken); padding: 2px; }
+
+/* Listen */
+.list { background: #fff; box-shadow: var(--sunken); padding: 2px; height: 170px; overflow: auto; }
+.list-row { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 8px; padding: 2px 4px; white-space: nowrap; }
+.list-row > span { overflow: hidden; text-overflow: ellipsis; }
+.list-row.head { position: sticky; top: 0; background: var(--face); box-shadow: var(--raised); font-weight: normal; }
+.list-row.selectable:hover { background: #e8e8ff; }
+.list-row.selected, .list-row.selected:hover { background: var(--select); color: #fff; }
+.list-empty { padding: 10px; color: var(--shadow); }
+
+/* Reiter */
+.tabs { display: flex; gap: 0; padding-left: 2px; position: relative; z-index: 1; }
+.tab {
+  padding: 3px 10px 4px; margin-right: -1px; background: var(--face); border: 0;
+  font: 12px var(--font);
+  box-shadow: inset 1px 1px var(--light), inset -1px 0 var(--dark), inset -2px 0 var(--shadow);
+  border-radius: 3px 3px 0 0; position: relative; top: 2px;
+}
+.tab.active { top: 0; padding-bottom: 6px; z-index: 2; }
+.tabpanel { box-shadow: var(--raised); padding: 12px; min-height: 210px; }
+
+/* Hauptmenü */
+.mainmenu { display: flex; gap: 14px; }
+.mainmenu-art {
+  width: 150px; flex: none;
+  background: linear-gradient(#0a1550, #1a3a8a 55%, #2f6b2f 55%, #1d4a1d);
+  box-shadow: var(--sunken); position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-start; padding: 10px; color: #fff;
+}
+.mainmenu-art .t { font: italic bold 22px var(--font); text-shadow: 2px 2px 0 #000; }
+.mainmenu-art .t span { color: #ffcc00; }
+.mainmenu-art .v { font-size: 11px; color: #cfd8ff; }
+.mainmenu-art .road { position: absolute; left: 0; right: 0; bottom: 26px; height: 22px; background: #444; border-top: 2px solid #ddd; border-bottom: 2px solid #ddd; }
+.mainmenu-art .road::after { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: repeating-linear-gradient(90deg, #fff 0 12px, transparent 12px 24px); animation: roadmove .6s linear infinite; }
+@keyframes roadmove { to { background-position: -24px 0; } }
+.mainmenu-art .mini-truck { position: absolute; bottom: 40px; left: 40px; width: 60px; height: 26px; }
+.mainmenu-art .mini-truck::before { content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 20px; background: #eee; border: 1px solid #000; }
+.mainmenu-art .mini-truck::after { content: ""; position: absolute; left: 41px; top: 5px; width: 17px; height: 15px; background: #d01010; border: 1px solid #000; border-radius: 0 6px 0 0; }
+.mainmenu-buttons { display: flex; flex-direction: column; gap: 6px; min-width: 190px; }
+.mainmenu-buttons .btn { height: 30px; text-align: left; padding-left: 12px; display: flex; align-items: center; gap: 8px; }
+.mainmenu-buttons .btn .k { width: 18px; text-align: center; }
+.mainmenu-buttons hr { width: 100%; border: 0; border-top: 1px solid var(--shadow); border-bottom: 1px solid var(--light); margin: 2px 0; }
+.mainmenu-status { margin-top: 8px; padding: 2px 6px; box-shadow: var(--sunken); font-size: 11px; }
+
+/* Meldungsfenster */
+.msgbox { display: flex; gap: 14px; align-items: flex-start; min-width: 260px; max-width: 380px; }
+.msgbox .mi { font-size: 30px; line-height: 1; }
+.msgbox p { margin: 4px 0; }
+
+/* Taskleiste */
+.taskbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 30px;
+  background: var(--face); box-shadow: inset 0 1px var(--hilight), inset 0 2px var(--light);
+  display: flex; align-items: center; gap: 4px; padding: 2px 2px 0;
+  z-index: 5000;
+}
+.startbtn {
+  height: 22px; padding: 0 6px 0 4px; display: flex; align-items: center; gap: 4px;
+  background: var(--face); box-shadow: var(--raised); border: 0; font: bold 12px var(--font);
+}
+.startbtn.open, .startbtn:active { box-shadow: var(--pressed); }
+.start-logo { width: 16px; height: 14px; display: inline-block; background:
+  linear-gradient(#d01010, #d01010) 0 0 / 7px 6px no-repeat,
+  linear-gradient(#10a010, #10a010) 8px 0 / 7px 6px no-repeat,
+  linear-gradient(#1040d0, #1040d0) 0 7px / 7px 6px no-repeat,
+  linear-gradient(#e8c000, #e8c000) 8px 7px / 7px 6px no-repeat; transform: skewY(-6deg); }
+.tasks { flex: 1; display: flex; gap: 3px; overflow: hidden; }
+.task {
+  height: 22px; max-width: 160px; min-width: 0; flex: 0 1 160px; padding: 0 6px;
+  background: var(--face); box-shadow: var(--raised); border: 0; font: 12px var(--font);
+  text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.task.active { box-shadow: var(--pressed); font-weight: bold; background: repeating-conic-gradient(#fff 0 25%, var(--face) 0 50%) 0 0 / 2px 2px; }
+.tray { height: 22px; display: flex; align-items: center; gap: 6px; padding: 0 8px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
+.tray-icon { cursor: pointer; font-size: 13px; }
+
+/* Startmenü */
+.startmenu {
+  position: absolute; left: 2px; bottom: 28px; z-index: 6000;
+  display: flex; background: var(--face); box-shadow: var(--raised); padding: 3px;
+}
+.startmenu-side { width: 24px; background: linear-gradient(0deg, var(--title), var(--title2)); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.startmenu-side span { writing-mode: vertical-rl; transform: rotate(180deg); color: #c0c0c0; font: bold 16px var(--font); letter-spacing: 1px; }
+.startmenu-side b { color: #fff; }
+.startmenu-items { list-style: none; margin: 0; padding: 0; min-width: 180px; }
+.startmenu-items li { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 20px 0 8px; }
+.startmenu-items li .glyph { font-size: 20px; width: 24px; text-align: center; }
+.startmenu-items li:hover { background: var(--select); color: #fff; }
+.startmenu-items li.sep { height: auto; padding: 0; margin: 3px 2px; border-top: 1px solid var(--shadow); border-bottom: 1px solid var(--light); }
+.startmenu-items li.sep:hover { background: none; }
+.startmenu-items li.disabled { color: var(--shadow); text-shadow: 1px 1px 0 var(--light); }
+.startmenu-items li.disabled:hover { background: none; color: var(--shadow); }
+
+/* Beenden */
+.shutdown {
+  position: fixed; inset: 0; background: #000; color: #ff9900;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 20px; text-align: center;
+}
+.shutdown .btn { margin-top: 30px; }
+
+/* Spielfläche (Platzhalter) */
+.placeholder { padding: 20px; text-align: center; }
+.placeholder .big { font-size: 40px; }
+
+/* Kleine Bildschirme */
+@media (max-width: 600px) {
+  .mainmenu { flex-direction: column; }
+  .mainmenu-art { width: auto; height: 120px; }
+  .mainmenu-art .road { bottom: 10px; }
+  .mainmenu-art .mini-truck { bottom: 24px; left: auto; right: 30px; }
+  .icon { width: 68px; }
+}
