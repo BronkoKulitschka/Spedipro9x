@@ -66,7 +66,6 @@ function createSave(data) {
     createdAt: now.toISOString(),
     savedAt: now.toISOString(),
     gameDate: now.toISOString().slice(0, 10), // Spielzeit beginnt heute
-    player: { firstName: data.first, lastName: data.last },
     company: { name: data.company, legalForm: data.form, city: data.city },
   };
   const saves = readSaves();
@@ -91,7 +90,7 @@ function openNewGame() {
   citySelect.value = 'Hamburg';
   ngForm.querySelectorAll('.invalid').forEach((i) => i.classList.remove('invalid'));
   ngForm.hidden = false;
-  document.getElementById('ng-first').focus();
+  document.getElementById('ng-company').focus();
 }
 
 ngForm.addEventListener('input', (e) => e.target.classList.remove('invalid'));
@@ -101,11 +100,11 @@ document.getElementById('ng-cancel').addEventListener('click', () => { ngForm.hi
 ngForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(ngForm));
-  for (const k of ['first', 'last', 'company']) data[k] = data[k].trim();
-  const missing = ['first', 'last', 'company'].filter((k) => !data[k]);
+  data.company = data.company.trim();
+  const missing = data.company ? [] : ['company'];
   ngForm.querySelectorAll('input').forEach((i) => i.classList.toggle('invalid', missing.includes(i.name)));
   if (missing.length) {
-    await message('Bitte Vorname, Nachname und Firmenname ausfüllen.');
+    await message('Bitte einen Firmennamen eingeben.');
     ngForm.querySelector('input.invalid')?.focus();
     return;
   }
@@ -117,8 +116,7 @@ ngForm.addEventListener('submit', async (e) => {
   }
   ngForm.hidden = true;
   const c = save.company;
-  message(`Willkommen, ${save.player.firstName} ${save.player.lastName}!\n` +
-    `Die ${c.name} ${c.legalForm} mit Sitz in ${c.city} wurde gegründet und der Spielstand angelegt.`);
+  message(`Die ${c.name} ${c.legalForm} mit Sitz in ${c.city} wurde gegründet und der Spielstand angelegt.`);
 });
 
 // ----- Menüpunkte -----

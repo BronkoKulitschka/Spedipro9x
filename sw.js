@@ -1,6 +1,6 @@
 // Service Worker: macht Spedipro9x installierbar und offline spielbar.
 // Online wird immer die neueste Version geladen, offline die zuletzt gespeicherte.
-const CACHE = 'spedipro9x-v3';
+const CACHE = 'spedipro9x-v4';
 const SHELL = [
   './',
   './index.html',
