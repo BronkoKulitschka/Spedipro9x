@@ -22,6 +22,36 @@
     </div>
   </main>
 
+  <form class="window dialog" id="newgame" aria-labelledby="ng-title" hidden novalidate>
+    <div class="titlebar"><span id="ng-title">Neues Spiel</span></div>
+    <div class="body">
+      <fieldset>
+        <legend>Spieler</legend>
+        <div class="grid">
+          <label for="ng-first">Vorname:</label><input id="ng-first" name="first" maxlength="30" autocomplete="given-name" required>
+          <label for="ng-last">Nachname:</label><input id="ng-last" name="last" maxlength="30" autocomplete="family-name" required>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Firma</legend>
+        <div class="grid">
+          <label for="ng-company">Firmenname:</label><input id="ng-company" name="company" maxlength="40" required>
+          <label for="ng-form">Rechtsform:</label>
+          <select id="ng-form" name="form">
+            <option>GmbH</option><option>GmbH &amp; Co. KG</option><option>KG</option><option>OHG</option>
+            <option>e.K.</option><option>AG</option><option>UG (haftungsbeschränkt)</option>
+          </select>
+          <label for="ng-city">Firmensitz:</label>
+          <select id="ng-city" name="city"></select>
+        </div>
+      </fieldset>
+      <div class="row right">
+        <button class="btn" type="submit">Firma gründen</button>
+        <button class="btn" type="button" id="ng-cancel">Abbrechen</button>
+      </div>
+    </div>
+  </form>
+
   <div class="window msg" id="msg" role="alertdialog" aria-labelledby="msg-title" hidden>
     <div class="titlebar"><span id="msg-title">Spedipro9x</span></div>
     <div class="body">

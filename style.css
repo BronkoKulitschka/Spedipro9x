@@ -27,6 +27,22 @@ body {
 .btn:active { box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080; padding-top: 2px; }
 .btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
 
+.dialog { position: fixed; z-index: 5; width: min(340px, calc(100vw - 20px)); }
+fieldset {
+  margin: 0; padding: 8px 10px 10px; border: 0;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #808080, inset 2px 2px #fff;
+}
+legend { padding: 0 3px; }
+.grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
+input, select {
+  height: 22px; padding: 2px 4px; border: 0; background: #fff; font: inherit; min-width: 0;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+}
+input:focus, select:focus { outline: none; }
+input.invalid { background: #ffe0e0; }
+.row.right { justify-content: flex-end; }
+.row { display: flex; gap: 6px; }
+
 .msg { position: fixed; max-width: min(340px, calc(100vw - 20px)); z-index: 10; }
 .msg p { margin: 0 0 6px; line-height: 1.4; white-space: pre-line; }
 .msg .row { display: flex; justify-content: center; gap: 6px; }
