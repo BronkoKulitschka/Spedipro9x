@@ -1,9 +1,10 @@
 // Hauptmenü und seine Dialoge
-import { el, openWindow, closeWindow, messageBox, confirmBox, getWindow } from './wm.js';
+import { el, openWindow, closeWindow, closeLayer, messageBox, confirmBox, getWindow } from './wm.js';
 import { game, START_CITIES, DIFFICULTIES, formatMoney, formatGameDate } from './game.js';
 import { listSlots, saveToSlot, loadSlot, deleteSlot, exportSave, importSaveFile } from './saves.js';
 import { settings, DEFAULTS } from './settings.js';
 import { sound } from './sound.js';
+import { installer } from './install.js';
 
 export const VERSION = '0.1.0';
 
@@ -12,7 +13,11 @@ let statusLine = null;
 
 // ---------- Hauptmenü ----------
 
+// Hauptmenü-Bildschirm: Vollbild, ohne Desktop und Taskleiste.
+// Der Desktop erscheint erst, wenn ein Spiel läuft.
 export function openMainMenu() {
+  document.body.classList.add('menu-mode');
+  document.dispatchEvent(new CustomEvent('sp9x:mode', { detail: 'menu' }));
   if (getWindow('mainmenu')) return openWindow({ id: 'mainmenu' });
 
   const item = (glyph, label, action, key) => el('button', {
@@ -27,6 +32,7 @@ export function openMainMenu() {
     save: item('💾', 'Spiel speichern …', () => openSaveDialog('save'), 'save'),
     options: item('⚙️', 'Optionen …', openOptions, 'options'),
     credits: item('👥', 'Mitwirkende', openCredits, 'credits'),
+    install: item('📲', 'Installieren …', installGame, 'install'),
     quit: item('⏻', 'Beenden', quitGame, 'quit'),
   };
   b.newGame.classList.add('default');
@@ -44,7 +50,7 @@ export function openMainMenu() {
       el('div', { class: 'mainmenu-buttons' },
         b.resume, b.newGame, b.load, b.save,
         el('hr'),
-        b.options, b.credits,
+        b.options, b.install, b.credits,
         el('hr'),
         b.quit,
       ),
@@ -52,7 +58,7 @@ export function openMainMenu() {
     statusLine,
   );
 
-  openWindow({ id: 'mainmenu', title: 'Spedipro9x – Hauptmenü', icon: '🚚', content, closable: false });
+  openWindow({ id: 'mainmenu', title: 'Spedipro9x – Hauptmenü', icon: '🚚', content, closable: false, minimizable: false, fixed: true });
   refreshMenu();
 }
 
@@ -60,6 +66,7 @@ export function refreshMenu() {
   if (!menuButtons) return;
   const running = game.running;
   menuButtons.resume.hidden = !running;
+  menuButtons.install.hidden = installer.installed;
   menuButtons.save.disabled = !running;
   menuButtons.save.title = running ? '' : 'Erst ein Spiel starten oder laden';
   statusLine.textContent = running
@@ -68,6 +75,23 @@ export function refreshMenu() {
 }
 
 game.onChange(() => refreshMenu());
+installer.onChange(() => refreshMenu());
+
+// ---------- Installieren ----------
+
+export async function installGame() {
+  if (installer.installed) {
+    return messageBox({ text: 'Spedipro9x ist bereits als App installiert.' });
+  }
+  if (installer.canPrompt) {
+    const outcome = await installer.prompt();
+    if (outcome === 'accepted') {
+      messageBox({ title: 'Installieren', text: 'Spedipro9x wurde installiert.\nDu findest es jetzt bei deinen Apps bzw. auf dem Startbildschirm.' });
+    }
+    return;
+  }
+  messageBox({ title: 'Installieren', text: 'So installierst du Spedipro9x als App:\n' + installer.manualHint() + '\nDanach startet das Spiel im Vollbild und läuft auch offline.' });
+}
 
 // ---------- Neues Spiel ----------
 
@@ -126,11 +150,21 @@ export async function openNewGame() {
 // ---------- Platzhalter für das laufende Spiel ----------
 
 function resumeGame() {
-  openGameDesk();
+  showDesktop();
+  if (!getWindow('desk')) openGameDesk();
+}
+
+/** Wechselt vom Hauptmenü-Bildschirm zum Desktop */
+export function showDesktop() {
+  if (!document.body.classList.contains('menu-mode')) return;
+  closeLayer('menu');
+  document.body.classList.remove('menu-mode');
+  document.dispatchEvent(new CustomEvent('sp9x:mode', { detail: 'desktop' }));
 }
 
 export function openGameDesk() {
   if (!game.running) return;
+  showDesktop();
   const s = game.state;
   const old = getWindow('desk');
   if (old) closeWindow('desk');

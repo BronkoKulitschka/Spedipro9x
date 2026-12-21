@@ -58,6 +58,8 @@ export function openWindow(opts) {
   );
   const body = el('div', { class: 'window-body' }, opts.content);
   const win = el('div', { class: 'window', role: 'dialog', 'aria-label': opts.title || '' }, titlebar, body);
+  // Fenster gehören entweder zum Hauptmenü-Bildschirm oder zum Desktop
+  win.dataset.layer = document.body.classList.contains('menu-mode') ? 'menu' : 'desktop';
   if (opts.width) win.style.width = typeof opts.width === 'number' ? opts.width + 'px' : opts.width;
 
   layer().append(win);
@@ -87,9 +89,9 @@ function placeWindow(win, opts) {
   const h = win.offsetHeight;
   let x, y;
   if (opts.center !== false) {
-    x = (area.width - w) / 2 + (opts.modal ? 0 : cascade * 22);
-    y = (area.height - h) / 2.4 + (opts.modal ? 0 : cascade * 22);
-    if (!opts.modal) cascade = (cascade + 1) % 6;
+    x = (area.width - w) / 2 + (opts.modal || opts.fixed ? 0 : cascade * 22);
+    y = (area.height - h) / 2.4 + (opts.modal || opts.fixed ? 0 : cascade * 22);
+    if (!opts.modal && !opts.fixed) cascade = (cascade + 1) % 6;
   } else {
     x = opts.x ?? 40; y = opts.y ?? 40;
   }
@@ -205,6 +207,18 @@ export function confirmBox(text, title) {
     { label: 'Ja', value: true, default: true },
     { label: 'Nein', value: false },
   ] });
+}
+
+/** Schließt alle Fenster einer Ebene ('menu' oder 'desktop') */
+export function closeLayer(layerName) {
+  for (const [id, entry] of [...windows]) {
+    if (entry.el.dataset.layer === layerName) {
+      entry.el.remove();
+      entry.task?.remove();
+      windows.delete(id);
+    }
+  }
+  focusTopmost();
 }
 
 export function closeAll() {

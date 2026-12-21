@@ -1,6 +1,7 @@
 // Einstieg: Startbildschirm, Desktop, Startmenü, Uhr
 import { el, closeAll, openWindow } from './wm.js';
-import { openMainMenu, openNewGame, openSaveDialog, openOptions, openCredits, quitGame, openGameDesk, refreshMenu } from './mainmenu.js';
+import { openMainMenu, openNewGame, openSaveDialog, openOptions, openCredits, quitGame, openGameDesk, refreshMenu, installGame } from './mainmenu.js';
+import { installer } from './install.js';
 import { settings } from './settings.js';
 import { sound } from './sound.js';
 import { game } from './game.js';
@@ -70,10 +71,11 @@ function renderStartMenu() {
     { sep: true },
     { glyph: '⚙️', label: 'Optionen …', action: openOptions },
     { glyph: '👥', label: 'Mitwirkende', action: openCredits },
+    installer.installed ? null : { glyph: '📲', label: 'Installieren …', action: installGame },
     { sep: true },
     { glyph: '⏻', label: 'Beenden …', action: quitGame },
   ];
-  $('startmenu-items').replaceChildren(...items.map((i) => i.sep
+  $('startmenu-items').replaceChildren(...items.filter(Boolean).map((i) => i.sep
     ? el('li', { class: 'sep' })
     : el('li', {
       class: i.disabled ? 'disabled' : null,
@@ -96,6 +98,7 @@ $('startbtn').addEventListener('click', (e) => {
   sound.play('click');
   $('startmenu').hidden ? openStartMenu() : closeStartMenu();
 });
+document.addEventListener('sp9x:mode', closeStartMenu);
 document.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('#startmenu, #startbtn')) closeStartMenu();
   if (!e.target.closest('.icon')) document.activeElement?.classList?.contains('icon') && document.activeElement.blur();

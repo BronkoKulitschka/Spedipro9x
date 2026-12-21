@@ -92,6 +92,14 @@ body.crt::after {
 
 .windows { position: absolute; inset: 0 0 30px 0; pointer-events: none; }
 
+/* Hauptmenü-Bildschirm: ohne Desktop-Symbole und Taskleiste */
+body.menu-mode .desktop { background: radial-gradient(ellipse at center, #1a3a8a 0%, #0a1550 60%, #000 100%) !important; }
+body.menu-mode .icons,
+body.menu-mode .taskbar,
+body.menu-mode .startmenu,
+body.menu-mode .window[data-layer=desktop] { display: none !important; }
+body.menu-mode .windows { bottom: 0; }
+
 /* ---------- Fenster ---------- */
 .window {
   position: absolute;
