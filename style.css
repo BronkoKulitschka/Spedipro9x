@@ -1,0 +1,39 @@
+html, body { margin: 0; height: 100%; }
+body {
+  background: #008080;
+  font: 12px Tahoma, "MS Sans Serif", Arial, sans-serif;
+  display: flex; align-items: center; justify-content: center;
+  user-select: none; -webkit-user-select: none;
+}
+[hidden] { display: none !important; }
+
+.window {
+  background: #c0c0c0; padding: 3px;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+.titlebar {
+  height: 20px; padding: 0 6px; display: flex; align-items: center;
+  background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: bold;
+}
+.window .body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+#mainmenu .body { width: 200px; }
+
+.btn {
+  height: 28px; min-width: 75px; padding: 0 12px; border: 0;
+  background: #c0c0c0; font: inherit; color: #000;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+.btn:active { box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080; padding-top: 2px; }
+.btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+
+.msg { position: fixed; max-width: min(340px, calc(100vw - 20px)); z-index: 10; }
+.msg p { margin: 0 0 6px; line-height: 1.4; white-space: pre-line; }
+.msg .row { display: flex; justify-content: center; gap: 6px; }
+
+.off {
+  position: fixed; inset: 0; background: #000; color: #ff9900;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 20px; text-align: center; padding: 20px;
+}
+.off p { margin: 4px 0; }

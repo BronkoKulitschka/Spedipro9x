@@ -6,6 +6,9 @@ Eine Speditions-Simulation im Look eines 90er-Jahre-Desktops. Wird Schritt für 
 
 ## Stand
 
-- Leerer Desktop-Hintergrund (Petrol)
+- Petrol-Desktophintergrund
+- Hauptmenü mit Neues Spiel, Spiel laden, Optionen, Installieren, Beenden
+- Installieren funktioniert (App auf Handy und PC, läuft offline), Beenden zeigt den Abschaltbildschirm
+- Neues Spiel, Spiel laden und Optionen sind noch Platzhalter
 
 Der frühere Entwurf (Hauptmenü, Fenster, Speicherstände, Installation) liegt in der Git-Historie, Commit `9bd63ed`.

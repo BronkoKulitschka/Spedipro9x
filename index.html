@@ -4,14 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spedipro9x</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #008080; }
-  </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#008080">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <script>
-    // Alten Service Worker (installierte App) entfernen
-    navigator.serviceWorker?.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
-  </script>
+  <main class="window" id="mainmenu" role="dialog" aria-labelledby="mm-title">
+    <div class="titlebar"><span id="mm-title">Spedipro9x – Hauptmenü</span></div>
+    <div class="body">
+      <button class="btn" type="button" data-action="new">Neues Spiel</button>
+      <button class="btn" type="button" data-action="load">Spiel laden</button>
+      <button class="btn" type="button" data-action="options">Optionen</button>
+      <button class="btn" type="button" data-action="install" id="btn-install">Installieren</button>
+      <button class="btn" type="button" data-action="quit">Beenden</button>
+    </div>
+  </main>
+
+  <div class="window msg" id="msg" role="alertdialog" aria-labelledby="msg-title" hidden>
+    <div class="titlebar"><span id="msg-title">Spedipro9x</span></div>
+    <div class="body">
+      <p id="msg-text"></p>
+      <div class="row" id="msg-buttons"></div>
+    </div>
+  </div>
+
+  <div class="off" id="off" hidden>
+    <p>Spedipro9x wurde beendet.</p>
+    <p>Sie können dieses Fenster jetzt schließen.</p>
+  </div>
+
+  <script src="main.js"></script>
 </body>
 </html>
